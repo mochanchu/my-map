@@ -3,14 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>現在地を地図に表示</title>
+    <title>現在地マップ</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
+        /* 画面いっぱいに地図を表示する設定 */
         #map {
             width: 100%;
-            height: 100vh; /* 画面いっぱいに表示 */
+            height: 100vh;
         }
-        body { margin: 0; padding: 0; }
+        body { 
+            margin: 0; 
+            padding: 0; 
+        }
     </style>
 </head>
 <body>
@@ -22,51 +26,52 @@
         // 1. 地図の初期化（最初は日本全体を表示）
         const map = L.map('map').setView([35.6895, 139.6917], 5);
 
-        // 2. OpenStreetMapのタイルレイヤーを追加
+        // 2. OpenStreetMapのタイルレイヤー（背景地図）を追加
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
         // 3. 現在地を取得する関数
         function getLocation() {
-            // ブラウザがGeolocation APIに対応しているか確認
             if (!navigator.geolocation) {
                 alert("お使いのブラウザは位置情報に対応していません。");
                 return;
             }
 
-            // オプション設定
             const options = {
-                enableHighAccuracy: true, // 高精度な位置情報を取得
-                timeout: 5000,            // タイムアウト設定（5秒）
-                maximumAge: 0             // キャッシュを使わない
+                enableHighAccuracy: true,
+                timeout: 5000,
+                maximumAge: 0
             };
 
-            // 位置情報の取得開始
             navigator.geolocation.getCurrentPosition(success, error, options);
         }
 
-        // 成功した時の処理
+        // 位置取得に成功した時の処理
         function success(position) {
             const lat = position.coords.latitude;  // 緯度
             const lng = position.coords.longitude; // 経度
 
-            // 地図の中心を現在地に移動し、ズームイン
-            map.setView([lat, lng], 15);
+            // 地図の中心を現在地に移動（ズームレベル16）
+            map.setView([lat, lng], 16);
 
-            // 現在地にマーカーを置く
-            L.marker([lat, lng]).addTo(map)
-                .bindPopup("あなたはここにいます！")
-                .openPopup();
+            // 修正ポイント：赤い円形マーカーを表示（ポップアップなし）
+            L.circleMarker([lat, lng], {
+                radius: 12,         // 円の大きさ（半径）
+                color: '#ff0000',    // 枠線の色（赤）
+                weight: 3,           // 枠線の太さ
+                fillColor: '#ff0000',// 塗りつぶしの色（赤）
+                fillOpacity: 0.8     // 塗りつぶしの透明度
+            }).addTo(map);
         }
 
-        // 失敗した時の処理
+        // 位置取得に失敗した時の処理
         function error(err) {
             console.warn(`ERROR(${err.code}): ${err.message}`);
-            alert("位置情報の取得に失敗しました。設定を確認してください。");
+            alert("位置情報の取得に失敗しました。スマホの設定でブラウザの位置許可を確認してください。");
         }
 
-        // 実行
+        // プログラムを実行
         getLocation();
     </script>
 </body>
